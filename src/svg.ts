@@ -207,11 +207,17 @@ export function validateSvg(input: Uint8Array | string): SvgResult {
 
   const viewBoxText = rootAttrs["viewBox"];
   if (viewBoxText === undefined) {
-    fail("svg-viewbox-missing", "the root element needs a viewBox (to prove a square aspect ratio)");
+    fail(
+      "svg-viewbox-missing",
+      "the root element needs a viewBox (to prove a square aspect ratio)",
+    );
   } else {
     const viewBox = parseViewBox(viewBoxText);
     if (viewBox === undefined || viewBox[2] <= 0 || viewBox[3] <= 0) {
-      fail("svg-viewbox-invalid", `viewBox="${viewBoxText}" is not four numbers with positive size`);
+      fail(
+        "svg-viewbox-invalid",
+        `viewBox="${viewBoxText}" is not four numbers with positive size`,
+      );
     } else {
       info.viewBox = viewBox;
       const [, , width, height] = viewBox;
@@ -289,7 +295,8 @@ export function validateSvg(input: Uint8Array | string): SvgResult {
   visit(root, rootName, 0);
 
   for (const [code, count, example] of violations.entries()) {
-    const base = code === "svg-too-deep" ? "the document is nested too deeply" : VIOLATION_TEXT[code];
+    const base =
+      code === "svg-too-deep" ? "the document is nested too deeply" : VIOLATION_TEXT[code];
     const suffix = count > 1 ? ` (${count} occurrences, e.g. ${example})` : ` (${example})`;
     fail(code, `${base ?? code}${suffix}`);
   }

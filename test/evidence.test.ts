@@ -20,7 +20,9 @@ describe("parseCertificate", () => {
     expect(leaf.extensions.map((e) => e.oid)).toContain(OID.logotype);
     expect(leaf.notBefore.toISOString()).toBe("2026-01-01T00:00:00.000Z");
     expect(leaf.notAfter.toISOString()).toBe("2027-01-01T00:00:00.000Z");
-    expect(formatName(leaf.subject)).toBe("CN=Example Brand, O=Example Inc, markType=Registered Mark");
+    expect(formatName(leaf.subject)).toBe(
+      "CN=Example Brand, O=Example Inc, markType=Registered Mark",
+    );
     expect(formatName(leaf.issuer)).toBe("CN=Test Mark Issuing CA");
   });
 
@@ -76,27 +78,43 @@ describe("checkEvidence", () => {
     const pem = await makeChain();
     const result = checkEvidence(pem, ["example.com"], NOW);
     expect(result.info.certificateType).toBe("unknown");
-    expect(codes(result.findings)).toEqual(["evidence-mark-type-unknown", "evidence-root-included"]);
+    expect(codes(result.findings)).toEqual([
+      "evidence-mark-type-unknown",
+      "evidence-root-included",
+    ]);
   });
 
   it("checks the validity period", async () => {
     const pem = await makeChain({ markType: "Registered Mark" });
-    expect(codes(checkEvidence(pem, ["example.com"], new Date("2027-02-01T00:00:00Z")).findings, "error")).toEqual([
-      "evidence-expired",
-    ]);
-    expect(codes(checkEvidence(pem, ["example.com"], new Date("2025-12-01T00:00:00Z")).findings, "error")).toEqual([
-      "evidence-not-yet-valid",
-    ]);
-    expect(codes(checkEvidence(pem, ["example.com"], new Date("2026-12-20T00:00:00Z")).findings, "warning")).toEqual([
-      "evidence-expires-soon",
-    ]);
+    expect(
+      codes(
+        checkEvidence(pem, ["example.com"], new Date("2027-02-01T00:00:00Z")).findings,
+        "error",
+      ),
+    ).toEqual(["evidence-expired"]);
+    expect(
+      codes(
+        checkEvidence(pem, ["example.com"], new Date("2025-12-01T00:00:00Z")).findings,
+        "error",
+      ),
+    ).toEqual(["evidence-not-yet-valid"]);
+    expect(
+      codes(
+        checkEvidence(pem, ["example.com"], new Date("2026-12-20T00:00:00Z")).findings,
+        "warning",
+      ),
+    ).toEqual(["evidence-expires-soon"]);
   });
 
   it("requires the BIMI extended key usage", async () => {
     const wrong = await makeChain({ markType: "Registered Mark", eku: ["1.3.6.1.5.5.7.3.1"] });
-    expect(codes(checkEvidence(wrong, ["example.com"], NOW).findings, "error")).toEqual(["evidence-eku"]);
+    expect(codes(checkEvidence(wrong, ["example.com"], NOW).findings, "error")).toEqual([
+      "evidence-eku",
+    ]);
     const none = await makeChain({ markType: "Registered Mark", eku: null });
-    expect(codes(checkEvidence(none, ["example.com"], NOW).findings, "error")).toEqual(["evidence-eku-missing"]);
+    expect(codes(checkEvidence(none, ["example.com"], NOW).findings, "error")).toEqual([
+      "evidence-eku-missing",
+    ]);
   });
 
   it("requires the logotype extension", async () => {
@@ -108,12 +126,16 @@ describe("checkEvidence", () => {
 
   it("matches the domain against subjectAltName", async () => {
     const pem = await makeChain({ markType: "Registered Mark", dnsNames: ["example.net"] });
-    expect(codes(checkEvidence(pem, ["example.com"], NOW).findings, "error")).toEqual(["evidence-san-mismatch"]);
-    expect(codes(checkEvidence(pem, ["mail.example.com", "example.net"], NOW).findings, "error")).toEqual(
-      [],
-    );
+    expect(codes(checkEvidence(pem, ["example.com"], NOW).findings, "error")).toEqual([
+      "evidence-san-mismatch",
+    ]);
+    expect(
+      codes(checkEvidence(pem, ["mail.example.com", "example.net"], NOW).findings, "error"),
+    ).toEqual([]);
     const noSan = await makeChain({ markType: "Registered Mark", dnsNames: [] });
-    expect(codes(checkEvidence(noSan, ["example.com"], NOW).findings, "error")).toEqual(["evidence-san-missing"]);
+    expect(codes(checkEvidence(noSan, ["example.com"], NOW).findings, "error")).toEqual([
+      "evidence-san-missing",
+    ]);
   });
 
   it("flags a chain in the wrong order", async () => {
@@ -149,6 +171,8 @@ describe("checkEvidence", () => {
     const broken = "-----BEGIN CERTIFICATE-----\nMAMCAQE=\n-----END CERTIFICATE-----\n";
     expect(codes(checkEvidence(broken, ["example.com"], NOW).findings)).toEqual(["evidence-parse"]);
     const badBase64 = "-----BEGIN CERTIFICATE-----\n#\n-----END CERTIFICATE-----\n";
-    expect(codes(checkEvidence(badBase64, ["example.com"], NOW).findings)).toEqual(["evidence-pem"]);
+    expect(codes(checkEvidence(badBase64, ["example.com"], NOW).findings)).toEqual([
+      "evidence-pem",
+    ]);
   });
 });

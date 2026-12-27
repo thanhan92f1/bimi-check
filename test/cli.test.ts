@@ -31,7 +31,12 @@ describe("run", () => {
   });
 
   it("rejects bad usage with exit code 2", async () => {
-    for (const argv of [[], ["a.example", "b.example"], ["--bogus"], ["--timeout", "0", "example.com"]]) {
+    for (const argv of [
+      [],
+      ["a.example", "b.example"],
+      ["--bogus"],
+      ["--timeout", "0", "example.com"],
+    ]) {
       const m = memoryIo();
       expect(await run(argv, m.io)).toBe(EXIT.USAGE);
       expect(m.stderr()).toMatch(/^bimi-check: /);
@@ -79,10 +84,14 @@ describe("run", () => {
   it("checks a local evidence file", async () => {
     const files = { "vmc.pem": await makeChain({ markType: "Registered Mark" }) };
     const ok = memoryIo(files);
-    expect(await run(["--pem", "vmc.pem", "example.com", "--json"], ok.io, { now: NOW })).toBe(EXIT.OK);
+    expect(await run(["--pem", "vmc.pem", "example.com", "--json"], ok.io, { now: NOW })).toBe(
+      EXIT.OK,
+    );
     expect(JSON.parse(ok.stdout()).certificate.certificateType).toBe("VMC");
     const mismatch = memoryIo(files);
-    expect(await run(["--pem", "vmc.pem", "example.net"], mismatch.io, { now: NOW })).toBe(EXIT.FAILED);
+    expect(await run(["--pem", "vmc.pem", "example.net"], mismatch.io, { now: NOW })).toBe(
+      EXIT.FAILED,
+    );
     expect(mismatch.stdout()).toContain("evidence-san-mismatch");
   });
 
@@ -93,19 +102,27 @@ describe("run", () => {
     });
     const fetch = fakeFetch({});
     const text = memoryIo();
-    const code = await run(["-s", "brand", "--no-logo", "--timeout", "5000", "example.com"], text.io, {
-      resolveTxt,
-      fetch,
-    });
+    const code = await run(
+      ["-s", "brand", "--no-logo", "--timeout", "5000", "example.com"],
+      text.io,
+      {
+        resolveTxt,
+        fetch,
+      },
+    );
     expect(code).toBe(EXIT.FAILED);
     expect(text.stdout()).toContain("dmarc-policy-none");
     expect(fetch.requested).toEqual([]);
 
     const json = memoryIo();
-    await run(["--json", "--selector", "brand", "--no-logo", "--no-evidence", "example.com"], json.io, {
-      resolveTxt,
-      fetch,
-    });
+    await run(
+      ["--json", "--selector", "brand", "--no-logo", "--no-evidence", "example.com"],
+      json.io,
+      {
+        resolveTxt,
+        fetch,
+      },
+    );
     const report = JSON.parse(json.stdout());
     expect(report.selector).toBe("brand");
     expect(report.summary.errors).toBe(1);

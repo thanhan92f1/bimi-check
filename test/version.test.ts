@@ -5,12 +5,17 @@ import { VERSION } from "../src/version.js";
 import * as api from "../src/index.js";
 
 it("matches package.json", () => {
-  const pkg = JSON.parse(readFileSync(fileURLToPath(new URL("../package.json", import.meta.url)), "utf8"));
+  const pkg = JSON.parse(
+    readFileSync(fileURLToPath(new URL("../package.json", import.meta.url)), "utf8"),
+  );
   expect(VERSION).toBe(pkg.version);
 });
 
 it("matches the CHANGELOG", () => {
-  const changelog = readFileSync(fileURLToPath(new URL("../CHANGELOG.md", import.meta.url)), "utf8");
+  const changelog = readFileSync(
+    fileURLToPath(new URL("../CHANGELOG.md", import.meta.url)),
+    "utf8",
+  );
   expect(changelog).toContain(`## [${VERSION}]`);
 });
 

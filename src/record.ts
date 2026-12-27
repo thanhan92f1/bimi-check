@@ -66,7 +66,13 @@ export function parseBimiRecord(raw: string): RecordParseResult {
   const tags: Record<string, string> = {};
   for (const [name, value] of list.tags) {
     if (Object.prototype.hasOwnProperty.call(tags, name)) {
-      addFinding(findings, "bimi", "error", "bimi-duplicate-tag", `tag "${name}" appears more than once`);
+      addFinding(
+        findings,
+        "bimi",
+        "error",
+        "bimi-duplicate-tag",
+        `tag "${name}" appears more than once`,
+      );
       continue;
     }
     tags[name] = value;
@@ -126,7 +132,13 @@ export function parseBimiRecord(raw: string): RecordParseResult {
       if (problem !== undefined) {
         addFinding(findings, "bimi", "error", "bimi-location-url", `l=: ${problem}`);
       } else if (!new URL(uri).pathname.toLowerCase().endsWith(".svg")) {
-        addFinding(findings, "bimi", "info", "bimi-location-extension", "l= URL does not end in .svg");
+        addFinding(
+          findings,
+          "bimi",
+          "info",
+          "bimi-location-extension",
+          "l= URL does not end in .svg",
+        );
       }
     }
   }
@@ -136,11 +148,21 @@ export function parseBimiRecord(raw: string): RecordParseResult {
     if (problem !== undefined) {
       addFinding(findings, "bimi", "error", "bimi-authority-url", `a=: ${problem}`);
     } else if (!new URL(authority).pathname.toLowerCase().endsWith(".pem")) {
-      addFinding(findings, "bimi", "info", "bimi-authority-extension", "a= URL does not end in .pem");
+      addFinding(
+        findings,
+        "bimi",
+        "info",
+        "bimi-authority-extension",
+        "a= URL does not end in .pem",
+      );
     }
   }
 
-  if (avatarPreference !== undefined && avatarPreference !== "brand" && avatarPreference !== "personal") {
+  if (
+    avatarPreference !== undefined &&
+    avatarPreference !== "brand" &&
+    avatarPreference !== "personal"
+  ) {
     addFinding(
       findings,
       "bimi",

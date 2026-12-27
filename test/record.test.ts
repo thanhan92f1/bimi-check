@@ -130,11 +130,11 @@ describe("parseBimiRecord", () => {
   });
 
   it("validates avp=", () => {
-    expect(codes(parseBimiRecord("v=BIMI1; l=https://example.com/a.svg; avp=brand").findings)).toEqual(
-      [],
-    );
-    expect(codes(parseBimiRecord("v=BIMI1; l=https://example.com/a.svg; avp=logo").findings)).toEqual([
-      "bimi-avp",
-    ]);
+    expect(
+      codes(parseBimiRecord("v=BIMI1; l=https://example.com/a.svg; avp=brand").findings),
+    ).toEqual([]);
+    expect(
+      codes(parseBimiRecord("v=BIMI1; l=https://example.com/a.svg; avp=logo").findings),
+    ).toEqual(["bimi-avp"]);
   });
 });

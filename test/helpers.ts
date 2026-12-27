@@ -9,7 +9,9 @@ x509.cryptoProvider.set(webcrypto as never);
 
 /** Returns the bytes of a fixture SVG. */
 export function fixture(name: string): Uint8Array {
-  return new Uint8Array(readFileSync(fileURLToPath(new URL(`./fixtures/svg/${name}`, import.meta.url))));
+  return new Uint8Array(
+    readFileSync(fileURLToPath(new URL(`./fixtures/svg/${name}`, import.meta.url))),
+  );
 }
 
 export function fixtureText(name: string): string {
@@ -17,14 +19,18 @@ export function fixtureText(name: string): string {
 }
 
 export function codes(findings: Finding[], severity?: Finding["severity"]): string[] {
-  return findings.filter((f) => severity === undefined || f.severity === severity).map((f) => f.code);
+  return findings
+    .filter((f) => severity === undefined || f.severity === severity)
+    .map((f) => f.code);
 }
 
 /**
  * A resolver backed by an in-memory zone. Values are TXT records; a record given
  * as an array is a list of character-strings. Names mapped to an Error reject.
  */
-export function fakeResolver(zone: Record<string, Array<string | string[]> | Error>): TxtResolver & {
+export function fakeResolver(
+  zone: Record<string, Array<string | string[]> | Error>,
+): TxtResolver & {
   queries: string[];
 } {
   const queries: string[] = [];
@@ -49,7 +55,9 @@ export interface Route {
 }
 
 /** A fetch replacement that serves fixed routes and records requested URLs. */
-export function fakeFetch(routes: Record<string, Route | Error>): Fetcher & { requested: string[] } {
+export function fakeFetch(
+  routes: Record<string, Route | Error>,
+): Fetcher & { requested: string[] } {
   const requested: string[] = [];
   const fetcher = async (input: string): Promise<Response> => {
     requested.push(input);

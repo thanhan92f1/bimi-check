@@ -48,7 +48,13 @@ export function evaluateDmarc(
 
   const first = list.tags[0];
   if (first === undefined || first[0] !== "v" || first[1] !== "DMARC1") {
-    addFinding(findings, "dmarc", "error", "dmarc-version", 'the record must start with "v=DMARC1"');
+    addFinding(
+      findings,
+      "dmarc",
+      "error",
+      "dmarc-version",
+      'the record must start with "v=DMARC1"',
+    );
     return result;
   }
   const tags = new Map<string, string>();

@@ -142,7 +142,9 @@ export function decodeString(element: Tlv): string {
       for (let i = 0; i < value.length; i += 4) {
         const code =
           (value[i] as number) * 0x1000000 +
-          (((value[i + 1] as number) << 16) | ((value[i + 2] as number) << 8) | (value[i + 3] as number));
+          (((value[i + 1] as number) << 16) |
+            ((value[i + 2] as number) << 8) |
+            (value[i + 3] as number));
         out += String.fromCodePoint(code);
       }
       return out;
@@ -171,7 +173,14 @@ export function decodeTime(element: Tlv): Date {
   }
   const [, , mon, day, hour, min, sec] = match.map(Number) as number[];
   return new Date(
-    Date.UTC(year, (mon as number) - 1, day as number, hour as number, min as number, sec as number),
+    Date.UTC(
+      year,
+      (mon as number) - 1,
+      day as number,
+      hour as number,
+      min as number,
+      sec as number,
+    ),
   );
 }
 

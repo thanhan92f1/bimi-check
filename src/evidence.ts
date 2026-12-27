@@ -87,7 +87,11 @@ function checkChainLinks(ders: Uint8Array[], findings: Finding[]): boolean | und
  * Checks a BIMI evidence document (PEM chain with the mark certificate first).
  * `domains` are the names the certificate must cover; one match is enough.
  */
-export function checkEvidence(pem: string, domains: string[], now: Date = new Date()): EvidenceResult {
+export function checkEvidence(
+  pem: string,
+  domains: string[],
+  now: Date = new Date(),
+): EvidenceResult {
   const findings: Finding[] = [];
   const info: EvidenceInfo = { certificates: 0, dnsNames: [], certificateType: "unknown" };
   const fail = (code: string, message: string): void =>

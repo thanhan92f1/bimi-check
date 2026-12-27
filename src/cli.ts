@@ -50,12 +50,21 @@ Exit codes: 0 = pass, 1 = problems found, 2 = usage or runtime error.
 
 class UsageError extends Error {}
 
-function offlineOutcome(findings: Finding[], json: boolean, strict: boolean, extra: object, io: CliIo): number {
+function offlineOutcome(
+  findings: Finding[],
+  json: boolean,
+  strict: boolean,
+  extra: object,
+  io: CliIo,
+): number {
   const summary = summarize(findings);
   if (json) {
-    io.out(JSON.stringify({ ...extra, findings, summary, ok: summary.errors === 0 }, null, 2) + "\n");
+    io.out(
+      JSON.stringify({ ...extra, findings, summary, ok: summary.errors === 0 }, null, 2) + "\n",
+    );
   } else {
-    const lines = findings.length === 0 ? ["No findings."] : ["Findings:", ...formatFindings(findings)];
+    const lines =
+      findings.length === 0 ? ["No findings."] : ["Findings:", ...formatFindings(findings)];
     io.out([...lines, "", formatVerdict(summary, strict)].join("\n") + "\n");
   }
   return summary.errors > 0 || (strict && summary.warnings > 0) ? EXIT.FAILED : EXIT.OK;
@@ -105,7 +114,13 @@ export async function run(
     if (values.svg !== undefined) {
       if (positionals.length > 0) throw new UsageError("--svg takes no domain");
       const result = validateSvg(await io.readFile(values.svg));
-      return offlineOutcome(result.findings, json, strict, { file: values.svg, svg: result.info }, io);
+      return offlineOutcome(
+        result.findings,
+        json,
+        strict,
+        { file: values.svg, svg: result.info },
+        io,
+      );
     }
 
     if (positionals.length !== 1) {
@@ -149,7 +164,10 @@ export async function run(
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     io.err(`bimi-check: ${message}\n`);
-    if (err instanceof UsageError || (err as { code?: unknown }).code === "ERR_PARSE_ARGS_UNKNOWN_OPTION") {
+    if (
+      err instanceof UsageError ||
+      (err as { code?: unknown }).code === "ERR_PARSE_ARGS_UNKNOWN_OPTION"
+    ) {
       io.err("Run 'bimi-check --help' for usage.\n");
     }
     return EXIT.USAGE;

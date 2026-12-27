@@ -60,7 +60,11 @@ describe("checkDomain", () => {
       "_dmarc.example.com": ["v=DMARC1; p=quarantine"],
     });
     const fetch = fakeFetch({});
-    const report = await checkDomain("example.com", { selector: "brand2", resolveTxt: resolve, fetch });
+    const report = await checkDomain("example.com", {
+      selector: "brand2",
+      resolveTxt: resolve,
+      fetch,
+    });
     expect(report.bimi.record?.declination).toBe(true);
     expect(report.ok).toBe(true);
     expect(fetch.requested).toEqual([]);
@@ -79,7 +83,10 @@ describe("checkDomain", () => {
   });
 
   it("reports a missing record and missing DMARC", async () => {
-    const report = await checkDomain("example.com", { resolveTxt: fakeResolver({}), fetch: fakeFetch({}) });
+    const report = await checkDomain("example.com", {
+      resolveTxt: fakeResolver({}),
+      fetch: fakeFetch({}),
+    });
     expect(codes(report.findings, "error")).toEqual(["bimi-missing", "dmarc-missing"]);
     const text = formatReport(report);
     expect(text).toContain("not found");
@@ -91,7 +98,10 @@ describe("checkDomain", () => {
       "default._bimi.example.com": [RECORD],
       "_dmarc.example.com": ["v=DMARC1; p=reject"],
     });
-    const fetch = fakeFetch({ [LOGO]: new TypeError("fetch failed"), [VMC]: { status: 500, body: "" } });
+    const fetch = fakeFetch({
+      [LOGO]: new TypeError("fetch failed"),
+      [VMC]: { status: 500, body: "" },
+    });
     const report = await checkDomain("example.com", { resolveTxt: resolve, fetch, now: NOW });
     expect(codes(report.findings, "error")).toEqual(["logo-fetch-failed", "evidence-http-status"]);
   });
@@ -106,7 +116,10 @@ describe("checkDomain", () => {
       [VMC]: { body: "x".repeat(600 * 1024) },
     });
     const report = await checkDomain("example.com", { resolveTxt: resolve, fetch, now: NOW });
-    expect(codes(report.findings, "error")).toEqual(["logo-redirect-insecure", "evidence-too-large"]);
+    expect(codes(report.findings, "error")).toEqual([
+      "logo-redirect-insecure",
+      "evidence-too-large",
+    ]);
   });
 
   it("validates the logo and warns about the content type", async () => {
@@ -132,7 +145,9 @@ describe("checkDomain", () => {
     expect(report.ok).toBe(true);
 
     const bad = fakeResolver({
-      "default._bimi.example.com": ["v=BIMI1; l=http://example.com/l.svg; a=http://example.com/v.pem"],
+      "default._bimi.example.com": [
+        "v=BIMI1; l=http://example.com/l.svg; a=http://example.com/v.pem",
+      ],
       "_dmarc.example.com": ["v=DMARC1; p=reject"],
     });
     const fetch2 = fakeFetch({});

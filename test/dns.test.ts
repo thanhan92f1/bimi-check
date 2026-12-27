@@ -38,7 +38,9 @@ describe("organizationalDomain", () => {
 
 describe("lookupTxt", () => {
   it("joins character-strings", async () => {
-    const resolve = fakeResolver({ "x.example.com": [["v=BIMI1; ", "l=https://example.com/a.svg"]] });
+    const resolve = fakeResolver({
+      "x.example.com": [["v=BIMI1; ", "l=https://example.com/a.svg"]],
+    });
     expect(await lookupTxt(resolve, "x.example.com")).toEqual({
       status: "ok",
       records: ["v=BIMI1; l=https://example.com/a.svg"],

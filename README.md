@@ -47,17 +47,17 @@ bimi-check --pem <file> <domain>
 bimi-check --record "<TXT record>"
 ```
 
-| Option                  | Meaning                                                    |
-| ----------------------- | ---------------------------------------------------------- |
-| `-s, --selector <name>` | BIMI selector to query (default `default`)                 |
-| `--json`                | print the report as JSON                                   |
-| `--strict`              | treat warnings as failures                                 |
-| `--timeout <ms>`        | HTTP timeout per request (default 10000)                   |
-| `--no-logo`             | do not download or validate the logo                       |
-| `--no-evidence`         | do not download or validate the evidence document          |
-| `--svg <file>`          | validate a local SVG file only (offline)                   |
-| `--pem <file>`          | check a local evidence PEM file for `<domain>` (offline)   |
-| `--record <text>`       | parse and validate a BIMI record string (offline)          |
+| Option                  | Meaning                                                  |
+| ----------------------- | -------------------------------------------------------- |
+| `-s, --selector <name>` | BIMI selector to query (default `default`)               |
+| `--json`                | print the report as JSON                                 |
+| `--strict`              | treat warnings as failures                               |
+| `--timeout <ms>`        | HTTP timeout per request (default 10000)                 |
+| `--no-logo`             | do not download or validate the logo                     |
+| `--no-evidence`         | do not download or validate the evidence document        |
+| `--svg <file>`          | validate a local SVG file only (offline)                 |
+| `--pem <file>`          | check a local evidence PEM file for `<domain>` (offline) |
+| `--record <text>`       | parse and validate a BIMI record string (offline)        |
 
 Exit codes: `0` = no errors (and no warnings with `--strict`), `1` = problems found, `2` = usage
 or runtime error.

@@ -88,7 +88,8 @@ describe("validateSvg", () => {
   });
 
   it("rejects a non-svg root", () => {
-    const xml = '<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><title>x</title></html>';
+    const xml =
+      '<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><title>x</title></html>';
     expect(codes(validateSvg(xml).findings)).toEqual(["svg-root"]);
   });
 

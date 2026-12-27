@@ -89,9 +89,9 @@ describe("checkDmarc", () => {
   });
 
   it("reports missing and duplicate records", async () => {
-    expect(codes((await checkDmarc(fakeResolver({}), "example.com", "example.com")).findings)).toEqual([
-      "dmarc-missing",
-    ]);
+    expect(
+      codes((await checkDmarc(fakeResolver({}), "example.com", "example.com")).findings),
+    ).toEqual(["dmarc-missing"]);
     const dup = fakeResolver({ "_dmarc.example.com": ["v=DMARC1; p=reject", "v=DMARC1; p=none"] });
     expect(codes((await checkDmarc(dup, "example.com", "example.com")).findings)).toEqual([
       "dmarc-multiple-records",

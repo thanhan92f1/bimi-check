@@ -56,7 +56,8 @@ describe("decodeOid", () => {
 });
 
 describe("decodeString", () => {
-  const tlv = (tag: number, ...content: number[]) => readTlv(bytes(tag, content.length, ...content));
+  const tlv = (tag: number, ...content: number[]) =>
+    readTlv(bytes(tag, content.length, ...content));
   it("decodes the common string types", () => {
     expect(decodeString(tlv(0x0c, 0xc3, 0xa9))).toBe("é");
     expect(decodeString(tlv(0x13, 0x41, 0x42))).toBe("AB");
@@ -77,7 +78,9 @@ describe("decodeTime", () => {
     expect(decodeTime(time(0x17, "991231235959Z")).getUTCFullYear()).toBe(1999);
   });
   it("decodes GeneralizedTime", () => {
-    expect(decodeTime(time(0x18, "20500101000000Z")).toISOString()).toBe("2050-01-01T00:00:00.000Z");
+    expect(decodeTime(time(0x18, "20500101000000Z")).toISOString()).toBe(
+      "2050-01-01T00:00:00.000Z",
+    );
   });
   it("rejects malformed times", () => {
     expect(() => decodeTime(time(0x17, "2601020304Z"))).toThrow(DerError);

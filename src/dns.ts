@@ -7,9 +7,7 @@ import type { TxtResolver } from "./types.js";
 export const systemResolver: TxtResolver = (name) => nodeResolveTxt(name);
 
 export type TxtLookup =
-  | { status: "ok"; records: string[] }
-  | { status: "none" }
-  | { status: "error"; message: string };
+  { status: "ok"; records: string[] } | { status: "none" } | { status: "error"; message: string };
 
 const NO_DATA_CODES = new Set(["ENOTFOUND", "ENODATA"]);
 

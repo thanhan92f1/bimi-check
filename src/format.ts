@@ -37,7 +37,9 @@ export function formatReport(report: BimiReport, strict = false): string {
     const parts = [`p=${d.policy ?? "?"}`];
     if (d.subdomainPolicy !== undefined) parts.push(`sp=${d.subdomainPolicy}`);
     parts.push(`pct=${d.pct ?? 100}`);
-    lines.push(`DMARC        ${d.name}  ${parts.join(" ")}  ${d.enforcing ? "(enforcing)" : "(not enforcing)"}`);
+    lines.push(
+      `DMARC        ${d.name}  ${parts.join(" ")}  ${d.enforcing ? "(enforcing)" : "(not enforcing)"}`,
+    );
   } else {
     lines.push("DMARC        not found");
   }
@@ -65,7 +67,8 @@ export function formatReport(report: BimiReport, strict = false): string {
         `             type ${cert.certificateType}${cert.markType !== undefined ? ` (${cert.markType})` : ""}, ${cert.certificates} certificate(s)`,
       );
       if (cert.subject !== undefined) lines.push(`             subject ${cert.subject}`);
-      if (cert.notAfter !== undefined) lines.push(`             valid ${cert.notBefore} to ${cert.notAfter}`);
+      if (cert.notAfter !== undefined)
+        lines.push(`             valid ${cert.notBefore} to ${cert.notAfter}`);
       if (cert.dnsNames.length > 0) lines.push(`             names ${cert.dnsNames.join(", ")}`);
     }
   }

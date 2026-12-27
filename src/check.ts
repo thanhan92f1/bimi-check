@@ -1,11 +1,6 @@
 import { checkDmarc, type DmarcResult } from "./dmarc.js";
 import { discoverRecord } from "./discover.js";
-import {
-  normalizeDomain,
-  normalizeSelector,
-  organizationalDomain,
-  systemResolver,
-} from "./dns.js";
+import { normalizeDomain, normalizeSelector, organizationalDomain, systemResolver } from "./dns.js";
 import { checkEvidence, type EvidenceInfo } from "./evidence.js";
 import { fetchLimited, mediaType, type FetchedBody } from "./fetch.js";
 import { parseBimiRecord, type BimiRecord } from "./record.js";
@@ -119,7 +114,10 @@ async function download(
 }
 
 /** Runs every BIMI check for a domain and returns a structured report. */
-export async function checkDomain(domainInput: string, options: CheckOptions = {}): Promise<BimiReport> {
+export async function checkDomain(
+  domainInput: string,
+  options: CheckOptions = {},
+): Promise<BimiReport> {
   const domain = normalizeDomain(domainInput);
   const selector = normalizeSelector(options.selector ?? "default");
   const resolve = options.resolveTxt ?? systemResolver;

@@ -28,7 +28,11 @@ describe("fetchLimited", () => {
         controller.close();
       },
     });
-    const result = await fetchLimited(async () => new Response(stream), "https://example.com/a", opts);
+    const result = await fetchLimited(
+      async () => new Response(stream),
+      "https://example.com/a",
+      opts,
+    );
     expect(result.truncated).toBe(true);
     expect(result.body.byteLength).toBe(6);
   });

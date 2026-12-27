@@ -1,0 +1,71 @@
+{
+  "name": "bimi-check",
+  "version": "0.1.0",
+  "description": "Validate a domain's BIMI deployment: DNS record, DMARC policy, SVG Tiny PS logo and VMC/CMC evidence document",
+  "license": "MIT",
+  "author": "thanhan92f1",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thanhan92f1/bimi-check.git"
+  },
+  "homepage": "https://github.com/thanhan92f1/bimi-check#readme",
+  "bugs": "https://github.com/thanhan92f1/bimi-check/issues",
+  "keywords": [
+    "bimi",
+    "dmarc",
+    "email",
+    "vmc",
+    "svg",
+    "dns",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "bimi-check": "dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "bundle": "esbuild src/bin.ts --bundle --platform=node --format=esm --target=node20 --outfile=bimi-check.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.0.0",
+    "tldts": "^6.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "@peculiar/x509": "^1.12.0",
+    "@types/node": "^20.11.0",
+    "@vitest/coverage-v8": "^3.2.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.15.0",
+    "prettier": "^3.3.0",
+    "reflect-metadata": "^0.2.2",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.15.0",
+    "vitest": "^3.2.0"
+  }
+}

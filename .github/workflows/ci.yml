@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "wip/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Prettier
+        run: |
+          if ! npx prettier --check .; then
+            npx prettier --write . > /dev/null
+            git diff > prettier.patch
+            git diff --stat
+            exit 1
+          fi
+      - name: Upload formatting patch
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prettier-patch
+          path: prettier.patch
+          if-no-files-found: ignore
+      - name: Type check
+        if: ${{ !cancelled() }}
+        run: npx tsc --noEmit -p tsconfig.json
+      - name: ESLint
+        if: ${{ !cancelled() }}
+        run: npx eslint .
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm install --no-audit --no-fund
+      - name: Test with coverage
+        run: npm run coverage
+      - name: Build
+        run: npm run build
+      - name: Bundle
+        run: npm run bundle
+      - name: Smoke test
+        shell: bash
+        run: |
+          node dist/bin.js --version
+          node bimi-check.mjs --version
+          node bimi-check.mjs --svg test/fixtures/svg/valid.svg
+          if node bimi-check.mjs --svg test/fixtures/svg/script.svg; then
+            echo "expected a failure exit code" >&2
+            exit 1
+          fi
+          npm pack --dry-run
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          curl -sSfL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+      - name: Scan history
+        run: ./gitleaks git --no-banner --redact -v .
